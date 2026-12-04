@@ -7,6 +7,27 @@
 """
 ✘ Commands Available -
 
+• `{i}tagall [message]`
+    Mention group members (up to the legacy 99-member fetch limit).
+
+• `{i}tagon [message]`
+    Mention online members.
+
+• `{i}tagoff [message]`
+    Mention offline members.
+
+• `{i}tagrec [message]`
+    Mention recently active members.
+
+• `{i}tagadmins [message]`
+    Mention group admins.
+
+• `{i}tagowner [message]`
+    Mention the group owner.
+
+• `{i}tagbots [message]`
+    Mention bots.
+
 • `{i}singletag` (reply to a member)
     Mention the replied member once.
 
@@ -15,14 +36,18 @@
 
 • `{i}aivctag [topic]`
     Generate a natural Voice Chat invitation without requiring a reply.
-
-AI generation uses LLM4Free automatic provider selection and failover.
-No separate AI API key is required for its free providers.
 """
 
 import asyncio
 import traceback
 
+from telethon.tl.types import (
+    ChannelParticipantAdmin,
+    ChannelParticipantCreator,
+    UserStatusOffline,
+    UserStatusOnline,
+    UserStatusRecently,
+)
 
 from . import inline_mention, ultroid_cmd
 
@@ -62,6 +87,49 @@ async def _generate_text(system_prompt, user_prompt):
             f"AI provider connection failed ({type(exc).__name__}): {detail[:180]}. "
             "Please retry in a moment. The full error is in the Ultroid console log."
         )
+
+
+@ultroid_cmd(
+    pattern=r"tag(on|off|all|bots|rec|admins|owner)(?:\s+([\s\S]+))?$",
+    groups_only=True,
+)
+async def legacy_tag(event):
+    command = event.pattern_match.group(1)
+    extra_text = event.pattern_match.group(2) or ""
+    members = await event.client.get_participants(event.chat_id, limit=99)
+
+    mentions = []
+    for member in members:
+        if getattr(member, "deleted", False):
+            continue
+
+        participant = getattr(member, "participant", None)
+        status = getattr(member, "status", None)
+        is_bot = getattr(member, "bot", False)
+
+        if command == "all" and not is_bot:
+            mentions.append(inline_mention(member))
+        elif command == "on" and isinstance(status, UserStatusOnline):
+            mentions.append(inline_mention(member))
+        elif command == "off" and isinstance(status, UserStatusOffline) and not is_bot:
+            mentions.append(inline_mention(member))
+        elif command == "rec" and isinstance(status, UserStatusRecently) and not is_bot:
+            mentions.append(inline_mention(member))
+        elif command == "admins" and isinstance(
+            participant, (ChannelParticipantAdmin, ChannelParticipantCreator)
+        ):
+            mentions.append(inline_mention(member))
+        elif command == "owner" and isinstance(participant, ChannelParticipantCreator):
+            mentions.append(inline_mention(member))
+        elif command == "bots" and is_bot:
+            mentions.append(inline_mention(member))
+
+    if not mentions:
+        return await event.eor("Is category mein koi member nahi mila.")
+
+    header = extra_text.strip()
+    message = (header + "\n" if header else "") + "\n".join(mentions)
+    await event.eor(message)
 
 
 @ultroid_cmd(pattern="singletag$", groups_only=True)
