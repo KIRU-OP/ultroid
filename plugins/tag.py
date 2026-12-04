@@ -86,7 +86,7 @@ async def ai_tag(event):
     await event.eor(message)
 
 
-@ultroid_cmd(pattern=r"aivctag(?:\\s+([\\s\\S]+))?$", groups_only=True)
+@ultroid_cmd(pattern=r"aivctag(?:\s+([\s\S]+))?$", groups_only=True)
 async def ai_vc_tag(event):
     topic = event.pattern_match.group(1) or "invite group members to join the voice chat for a friendly conversation"
     system_prompt = (
