@@ -13,8 +13,8 @@
 • `{i}aitag [topic]`
     Generate a creative tag message using LLM4Free.
 
-• `{i}aivctag [topic]`
-    Generate a Voice Chat announcement using LLM4Free.
+• `{i}aivctag [topic]` (optionally reply to one member)
+    Generate a Voice Chat announcement; mention the replied member once.
 
 AI generation uses LLM4Free automatic provider selection and failover.
 No separate AI API key is required for its free providers.
@@ -35,7 +35,7 @@ def _get_ai_client():
     if _ai_client is None:
         from llm4free.client import Client
 
-        _ai_client = Client(print_provider_info=True, exclude=["RewindAI"])
+        _ai_client = Client(print_provider_info=True, exclude=["RewindAI", "TypliAI"])
     return _ai_client
 
 
@@ -95,4 +95,7 @@ async def ai_vc_tag(event):
         "Return only the announcement."
     )
     message = await _generate_text(system_prompt, f"Write a voice-chat announcement for: {topic}")
+    reply = await event.get_reply_message()
+    if reply and reply.sender and not getattr(reply.sender, "bot", False) and not getattr(reply.sender, "deleted", False):
+        message = f"{inline_mention(reply.sender)}\n\n{message}"
     await event.eor(message)
