@@ -94,8 +94,20 @@ async def ai_vc_tag(event):
         "Do not mass-mention users or pressure anyone to join. "
         "Return only the announcement."
     )
-    message = await _generate_text(system_prompt, f"Write a voice-chat announcement for: {topic}")
     reply = await event.get_reply_message()
-    if reply and reply.sender and not getattr(reply.sender, "bot", False) and not getattr(reply.sender, "deleted", False):
-        message = f"{inline_mention(reply.sender)}\n\n{message}"
-    await event.eor(message)
+    if not reply:
+        return await event.eor(
+            "Kisi ek member ke message par reply karke .aivctag use karo. "
+            "AI announcement us member ke mention ke saath generate hoga."
+        )
+
+    sender = await reply.get_sender()
+    if not sender or getattr(sender, "bot", False) or getattr(sender, "deleted", False):
+        return await event.eor("Reply kiye gaye member ko mention nahi kar sakta.")
+
+    message = await _generate_text(
+        system_prompt,
+        f"Write a voice-chat announcement for: {topic}",
+    )
+    mention = inline_mention(sender)
+    await event.eor(f"{mention}\n\n{message}")
