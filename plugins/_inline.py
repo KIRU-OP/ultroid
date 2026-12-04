@@ -1,7 +1,7 @@
 # Ultroid - UserBot
 # Copyright (C) 2021-2026 TeamUltroid
 #
-# This file is a part of < https://github.com/TeamUltroid/Ultroid/ >
+# This file is a part of < https://github.com/KIRU-OP/ultroid/ >
 # PLease read the GNU Affero General Public License in
 # <https://www.github.com/TeamUltroid/Ultroid/blob/main/LICENSE/>.
 
@@ -50,7 +50,7 @@ upage = 0
 
 SUP_BUTTONS = [
     [
-        Button.url("• Repo •", url="https://github.com/TeamUltroid/Ultroid"),
+        Button.url("• Repo •", url="https://github.com/KIRU-OP/ultroid"),
         Button.url("• Support •", url="t.me/UltroidSupportChat"),
     ],
 ]
@@ -199,7 +199,7 @@ async def uptd_plugin(event):
                 help_ += "\n"
     if not help_:
         help_ = f"{file} has no Detailed Help!"
-    help_ += "\n© @TeamUltroid"
+    help_ += "\n© @kiru-op"
     buttons = []
     if inline_pic():
         data = f"sndplug_{key}_{file}"
@@ -404,7 +404,7 @@ async def ibuild(e):
                             _pic,
                             title="Ultroid Op",
                             text=txt,
-                            description="@TeamUltroid",
+                            description="@kiru-op",
                             buttons=btn,
                             link_preview=False,
                         )
@@ -420,7 +420,7 @@ async def ibuild(e):
                         title="Ultroid Op",
                         type=_type,
                         text=txt,
-                        description="@TeamUltroid",
+                        description="@kiru-op",
                         include_media=include_media,
                         buttons=btn,
                         thumb=cont,
