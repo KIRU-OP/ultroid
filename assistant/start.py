@@ -22,6 +22,12 @@ from strings import get_string
 
 from . import *
 
+BRANDING = (
+    "✨ Powerful Ultroid Assistant Bot ✨\\n"
+    "✨ Master ~ @ll_deadly_venom_ll ✨\\n"
+    "✨ Powered By ~ @kiru-op"
+)
+
 Owner_info_msg = udB.get_key("BOT_INFO_START")
 custom_info = True
 if Owner_info_msg is None:
@@ -32,7 +38,7 @@ if Owner_info_msg is None:
 
 **Message Forwards** - {udB.get_key("PMBOT")}
 
-**Ultroid [v{ultroid_version}](https://github.com/TeamUltroid/Ultroid), powered by @TeamUltroid**
+**Ultroid [v{ultroid_version}](https://github.com/TeamUltroid/Ultroid)**\n\n{BRANDING}
 """
 
 
@@ -124,7 +130,7 @@ async def ultroid(event):
             )
         else:
             await event.reply(
-                udB.get_key("STARTMSG").format(me=me, mention=mention),
+                udB.get_key("STARTMSG").format(me=me, mention=mention) + f"\\n\\n{BRANDING}",
                 file=udB.get_key("STARTMEDIA"),
                 buttons=[Button.inline("Info.", data="ownerinfo")]
                 if Owner_info_msg
