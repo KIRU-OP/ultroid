@@ -35,7 +35,7 @@ def _get_ai_client():
     if _ai_client is None:
         from llm4free.client import Client
 
-        _ai_client = Client(print_provider_info=True)
+        _ai_client = Client(print_provider_info=True, exclude=["RewindAI"])
     return _ai_client
 
 
