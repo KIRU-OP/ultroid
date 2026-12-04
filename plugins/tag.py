@@ -21,6 +21,7 @@ No separate AI API key is required for its free providers.
 """
 
 import asyncio
+import traceback
 
 
 from . import inline_mention, ultroid_cmd
@@ -34,7 +35,7 @@ def _get_ai_client():
     if _ai_client is None:
         from llm4free.client import Client
 
-        _ai_client = Client()
+        _ai_client = Client(print_provider_info=True)
     return _ai_client
 
 
@@ -55,7 +56,12 @@ async def _generate_text(system_prompt, user_prompt):
     except ImportError:
         return "LLM4Free install nahi hai. Repo folder mein `pip install -r requirements.txt` chalao."
     except Exception as exc:
-        return f"AI message generate nahi ho paya: {type(exc).__name__}. Thodi der baad dobara try karo."
+        traceback.print_exc()
+        detail = str(exc).strip() or "No additional error details"
+        return (
+            f"AI provider connection failed ({type(exc).__name__}): {detail[:180]}. "
+            "Please retry in a moment. The full error is in the Ultroid console log."
+        )
 
 
 @ultroid_cmd(pattern="singletag$", groups_only=True)
