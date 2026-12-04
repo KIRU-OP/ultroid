@@ -86,28 +86,18 @@ async def ai_tag(event):
     await event.eor(message)
 
 
-@ultroid_cmd(pattern=r"aivctag(?:\s+([\s\S]+))?$", groups_only=True)
+@ultroid_cmd(pattern=r"aivctag(?:\\s+([\\s\\S]+))?$", groups_only=True)
 async def ai_vc_tag(event):
-    topic = event.pattern_match.group(1) or "a friendly invitation to join the voice chat"
+    topic = event.pattern_match.group(1) or "invite group members to join the voice chat for a friendly conversation"
     system_prompt = (
-        "You write concise, friendly Telegram voice-chat announcements. "
-        "Do not mass-mention users or pressure anyone to join. "
-        "Return only the announcement."
+        "You write natural, engaging, varied Telegram voice-chat invitations. "
+        "Make the message sound like a real group member inviting everyone to VC, "
+        "for example asking people to join because there is something to discuss. "
+        "Keep it concise, warm, and conversational. Do not include user mentions, "
+        "usernames, mass tags, or pressure. Return only the announcement."
     )
-    reply = await event.get_reply_message()
-    if not reply:
-        return await event.eor(
-            "Kisi ek member ke message par reply karke .aivctag use karo. "
-            "AI announcement us member ke mention ke saath generate hoga."
-        )
-
-    sender = await reply.get_sender()
-    if not sender or getattr(sender, "bot", False) or getattr(sender, "deleted", False):
-        return await event.eor("Reply kiye gaye member ko mention nahi kar sakta.")
-
     message = await _generate_text(
         system_prompt,
-        f"Write a voice-chat announcement for: {topic}",
+        f"Write a fresh, natural voice-chat invitation for this context: {topic}",
     )
-    mention = inline_mention(sender)
-    await event.eor(f"{mention}\n\n{message}")
+    await event.eor(message)
