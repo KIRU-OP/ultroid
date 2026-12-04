@@ -22,11 +22,11 @@ from strings import get_string
 
 from . import *
 
-BRANDING = (
-    "✨ Powerful Ultroid Assistant Bot ✨\\n"
-    "✨ Master ~ @ll_deadly_venom_ll ✨\\n"
-    "✨ Powered By ~ @kiru-op"
-)
+BRANDING = "\n".join((
+    "✨ Powerful Ultroid Assistant Bot ✨",
+    "✨ Master ~ @ll_deadly_venom_ll ✨",
+    "✨ Powered By ~ @kiru-op",
+))
 
 Owner_info_msg = udB.get_key("BOT_INFO_START")
 custom_info = True
@@ -122,7 +122,7 @@ async def ultroid(event):
             if udB.get_key("PMBOT"):
                 ok = "You can contact my master using this bot!!\n\nSend your Message, I will Deliver it To Master."
             await event.reply(
-                f"Hey there {mention}, this is Ultroid Assistant of {me}!\n\n{ok}",
+                f"{BRANDING}\n\nHey there {mention}, this is Ultroid Assistant of {me}!\n\n{ok}",
                 file=udB.get_key("STARTMEDIA"),
                 buttons=[Button.inline("Info.", data="ownerinfo")]
                 if Owner_info_msg
@@ -130,7 +130,7 @@ async def ultroid(event):
             )
         else:
             await event.reply(
-                udB.get_key("STARTMSG").format(me=me, mention=mention) + f"\\n\\n{BRANDING}",
+                udB.get_key("STARTMSG").format(me=me, mention=mention) + f"\n\n{BRANDING}",
                 file=udB.get_key("STARTMEDIA"),
                 buttons=[Button.inline("Info.", data="ownerinfo")]
                 if Owner_info_msg
