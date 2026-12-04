@@ -1,76 +1,89 @@
 # Ultroid - UserBot
 # Copyright (C) 2021-2026 TeamUltroid
 #
-# This file is a part of < https://github.com/TeamUltroid/Ultroid/ >
-# PLease read the GNU Affero General Public License in
-# <https://www.github.com/TeamUltroid/Ultroid/blob/main/LICENSE/>.
+# This file is a part of < https://github.com/KIRU-OP/ultroid/ >.
+# Please read the GNU Affero General Public License in the LICENSE file.
+
 """
 ✘ Commands Available -
 
-• `{i}tagall`
-    Tag Top 100 Members of chat.
+• `{i}singletag` (reply to a member)
+    Mention the replied member once.
 
-• `{i}tagadmins`
-    Tag Admins of that chat.
+• `{i}aitag [topic]`
+    Generate a creative tag message with Gemini AI.
 
-• `{i}tagowner`
-    Tag Owner of that chat
+• `{i}aivctag [topic]`
+    Generate a Voice Chat announcement with Gemini AI.
 
-• `{i}tagbots`
-    Tag Bots of that chat.
-
-• `{i}tagrec`
-    Tag recently Active Members.
-
-• `{i}tagon`
-    Tag online Members(work only if privacy off).
-
-• `{i}tagoff`
-    Tag Offline Members(work only if privacy off).
+Set GEMINI_API_KEY in the environment to enable AI commands.
 """
 
-from telethon.tl.types import ChannelParticipantAdmin as admin
-from telethon.tl.types import ChannelParticipantCreator as owner
-from telethon.tl.types import UserStatusOffline as off
-from telethon.tl.types import UserStatusOnline as onn
-from telethon.tl.types import UserStatusRecently as rec
+import asyncio
+import os
+
+import requests
 
 from . import inline_mention, ultroid_cmd
 
 
-@ultroid_cmd(
-    pattern="tag(on|off|all|bots|rec|admins|owner)( (.*)|$)",
-    groups_only=True,
-)
-async def _(e):
-    okk = e.text
-    lll = e.pattern_match.group(2)
-    o = 0
-    nn = 0
-    rece = 0
-    xx = f"{lll}" if lll else ""
-    lili = await e.client.get_participants(e.chat_id, limit=99)
-    for bb in lili:
-        x = bb.status
-        y = bb.participant
-        if isinstance(x, onn):
-            o += 1
-            if "on" in okk:
-                xx += f"\n{inline_mention(bb)}"
-        elif isinstance(x, off):
-            nn += 1
-            if "off" in okk and not bb.bot and not bb.deleted:
-                xx += f"\n{inline_mention(bb)}"
-        elif isinstance(x, rec):
-            rece += 1
-            if "rec" in okk and not bb.bot and not bb.deleted:
-                xx += f"\n{inline_mention(bb)}"
-        if isinstance(y, owner):
-            xx += f"\n꧁{inline_mention(bb)}꧂"
-        if isinstance(y, admin) and "admin" in okk and not bb.deleted:
-            xx += f"\n{inline_mention(bb)}"
-        if "all" in okk and not bb.bot and not bb.deleted:
-            xx += f"\n{inline_mention(bb)}"
-        if "bot" in okk and bb.bot:
-            xx += f"\n{inline_mention(bb)}"
-    await e.eor(xx)
+async def _generate_text(prompt):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return "GEMINI_API_KEY is not configured. Add it to your environment to use AI commands."
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent"
+    )
+
+    def _request():
+        return requests.post(
+            url,
+            params={"key": api_key},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=30,
+        )
+
+    try:
+        response = await asyncio.to_thread(_request)
+        response.raise_for_status()
+        data = response.json()
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except (requests.RequestException, KeyError, IndexError, TypeError, ValueError):
+        return "AI message generate nahi ho paya. API key, model aur network check karo."
+
+
+@ultroid_cmd(pattern="singletag$", groups_only=True)
+async def single_tag(event):
+    reply = await event.get_reply_message()
+    if not reply or not reply.sender:
+        return await event.eor("Kisi member ke message par reply karke .singletag use karo.")
+    if getattr(reply.sender, "bot", False) or getattr(reply.sender, "deleted", False):
+        return await event.eor("Is member ko tag nahi kiya ja sakta.")
+    await event.eor(inline_mention(reply.sender))
+
+
+@ultroid_cmd(pattern="aitag(?:\s+([\s\S]+))?$", groups_only=True)
+async def ai_tag(event):
+    topic = event.pattern_match.group(1) or "a friendly group greeting"
+    prompt = (
+        "Write one short, friendly Telegram group tag message about this topic: "
+        f"{topic}. Do not mention or target specific people. No spam, threats, "
+        "insults, or repeated calls to action. Return only the message."
+    )
+    message = await _generate_text(prompt)
+    await event.eor(message)
+
+
+@ultroid_cmd(pattern="aivctag(?:\s+([\s\S]+))?$", groups_only=True)
+async def ai_vc_tag(event):
+    topic = event.pattern_match.group(1) or "a friendly invitation to join the voice chat"
+    prompt = (
+        "Write one concise, friendly Telegram group announcement inviting members "
+        f"to a voice chat. Topic/context: {topic}. Do not mass-mention users or "
+        "pressure anyone to join. Return only the announcement."
+    )
+    message = await _generate_text(prompt)
+    await event.eor(message)
