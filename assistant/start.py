@@ -76,8 +76,6 @@ async def own(event):
     msg = Owner_info_msg.format(
         mention=event.sender.mention, me=inline_mention(ultroid_bot.me)
     )
-    if custom_info:
-        msg += "\n\n• Powered by **@TeamUltroid**"
     await event.edit(
         msg,
         buttons=[Button.inline("Close", data="closeit")],
