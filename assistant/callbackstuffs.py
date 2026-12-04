@@ -423,9 +423,16 @@ async def convo_handler(event: events.CallbackQuery):
     await event.delete()
     get_ = _convo[match]
     back = get_["back"]
-    async with event.client.conversation(event.sender_id) as conv:
+    async with event.client.conversation(event.sender_id, timeout=60) as conv:
         await conv.send_message(get_["text"])
-        response = await conv.get_response()
+        try:
+            response = await conv.get_response()
+        except AsyncTimeOut:
+            return await conv.send_message(
+                "**• Time Up!**\nNo response received within 60 seconds. "
+                "Please open the setting again to retry.",
+                buttons=get_back_button(back),
+            )
         themssg = response.message
         try:
             themssg = ast.literal_eval(themssg)
