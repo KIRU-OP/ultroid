@@ -68,7 +68,7 @@ async def single_tag(event):
     await event.eor(inline_mention(reply.sender))
 
 
-@ultroid_cmd(pattern="aitag(?:\s+([\s\S]+))?$", groups_only=True)
+@ultroid_cmd(pattern=r"aitag(?:\s+([\s\S]+))?$", groups_only=True)
 async def ai_tag(event):
     topic = event.pattern_match.group(1) or "a friendly group greeting"
     system_prompt = (
@@ -80,7 +80,7 @@ async def ai_tag(event):
     await event.eor(message)
 
 
-@ultroid_cmd(pattern="aivctag(?:\s+([\s\S]+))?$", groups_only=True)
+@ultroid_cmd(pattern=r"aivctag(?:\s+([\s\S]+))?$", groups_only=True)
 async def ai_vc_tag(event):
     topic = event.pattern_match.group(1) or "a friendly invitation to join the voice chat"
     system_prompt = (
